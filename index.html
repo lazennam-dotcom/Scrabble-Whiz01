@@ -18,12 +18,22 @@
             font-family: 'Nunito', sans-serif; 
             background: linear-gradient(135deg, #1e293b 0%, #6082B6 100%);
             color: #334155; 
-            overflow: hidden; 
+            overflow: hidden;
+            /* ป้องกันการลากเพื่อรีเฟรชบนมือถือ */
+            overscroll-behavior-y: none;
         }
         
         .heading-font { font-family: 'Lexend', sans-serif; }
 
-        .app-container { width: 100%; height: 100dvh; background: #ffffff; margin: auto; border: 1px solid #334155; }
+        .app-container { 
+            width: 100%; 
+            height: 100dvh; 
+            background: #ffffff; 
+            margin: auto; 
+            border: 1px solid #334155; 
+            display: flex;
+            flex-direction: column;
+        }
         @media (min-width: 500px) {
             .app-container { 
                 width: min(450px, calc(92dvh * 9 / 16)); 
@@ -33,6 +43,18 @@
             }
         }
 
+        /* การตั้งค่า Scroll สำหรับมือถือ */
+        .screen-container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 2rem;
+        }
+
+        /* Scrabble Tiles */
         .scrabble-tile { 
             display: inline-flex; align-items: center; justify-content: center; 
             width: 58px; height: 58px; background: #fbbf24; 
@@ -41,8 +63,9 @@
             color: #1e1b4b;
             position: relative; 
             font-family: 'Lexend', sans-serif;
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.1s ease;
             box-shadow: inset 0 2px 4px rgba(255,255,255,0.8);
+            user-select: none;
         }
         .scrabble-tile.used { 
             background-color: #cbd5e1 !important; border-bottom-color: #94a3b8 !important; 
@@ -51,15 +74,31 @@
         }
         .tile-value { position: absolute; bottom: 4px; right: 6px; font-size: 0.8rem; font-family: 'Nunito', sans-serif; font-weight: 800; color: #92400e; }
         
+        /* ปุ่ม 3D สำหรับมือถือ - ลด Tap Delay และแก้ปุ่มค้าง */
         .btn-3d {
-            transition: all 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            touch-action: manipulation;
+            user-select: none;
+            transition: all 0.1s ease; 
             border-bottom-width: 8px;
             border-radius: 1.5rem;
         }
-        .btn-3d:active { transform: translateY(4px); border-bottom-width: 2px; }
+        .btn-3d:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
 
-        .char-btn { border: 3px solid transparent; transition: all 0.2s; border-radius: 1.5rem; }
-        .char-btn.active { border-color: #6082B6; background-color: #f0f9ff; transform: scale(1.1); box-shadow: 0 10px 15px -3px rgba(96, 130, 182, 0.3); }
+        .char-btn { 
+            border: 3px solid transparent; 
+            transition: all 0.2s; 
+            border-radius: 1.5rem;
+            touch-action: manipulation;
+        }
+        .char-btn.active { 
+            border-color: #6082B6; 
+            background-color: #f0f9ff; 
+            transform: scale(1.1); 
+            box-shadow: 0 10px 15px -3px rgba(96, 130, 182, 0.3); 
+        }
 
         .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
         @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(5px, 0, 0); } }
@@ -75,7 +114,7 @@
 <body class="min-h-screen w-full flex items-center justify-center sm:p-4">
 
     <div id="app" class="app-container overflow-hidden relative flex flex-col app-content-bg">
-        <!-- Header -->
+        <!-- ส่วนหัว (Header) -->
         <div id="app-header" class="bg-[#6082B6] p-4 text-white text-center flex-shrink-0 z-10 border-b-6 border-[#4a6a9b] rounded-b-[2rem]">
             <h1 class="text-2xl font-black flex items-center justify-center gap-2 heading-font tracking-wide">
                 <span class="text-3xl drop-shadow-md">📘</span> Scrabble Whiz
@@ -83,8 +122,8 @@
             <p class="text-blue-50 text-xs uppercase font-bold tracking-widest mt-1">CSW24 Professional</p>
         </div>
 
-        <!-- Welcome Screen -->
-        <div id="welcome-screen" class="p-6 flex-1 flex flex-col justify-center items-center overflow-y-auto no-scrollbar">
+        <!-- หน้าต้อนรับ (Welcome Screen) -->
+        <div id="welcome-screen" class="screen-container p-6 justify-center items-center">
             <div class="relative w-32 h-32 bg-[#facc15] rounded-[2rem] border-b-8 border-[#ca8a04] shadow-xl flex items-center justify-center mb-6 transform -rotate-3">
                 <span class="text-7xl font-black text-[#6082B6] heading-font drop-shadow-sm">W</span>
                 <span class="absolute bottom-2 right-3 text-2xl font-black text-[#4a6a9b]">4</span>
@@ -112,7 +151,7 @@
             </button>
         </div>
 
-        <!-- Setup Screen -->
+        <!-- หน้าตั้งค่า (Setup Screen) -->
         <div id="setup-screen" class="p-5 flex-1 flex flex-col hidden overflow-y-auto no-scrollbar">
             <div class="flex items-center gap-6 bg-slate-50 p-6 rounded-[2.5rem] shadow-sm border-2 border-slate-100 mb-8">
                 <div id="setup-char-icon" class="bg-white text-6xl p-5 rounded-[2rem] shadow-md border border-slate-100 transform -rotate-3">🐱</div>
@@ -123,8 +162,8 @@
             </div>
 
             <div id="main-category-section">
-                <h3 class="text-slate-400 text-xs font-black mb-5 uppercase tracking-widest text-center">Select Mode</h3>
-                <div class="grid grid-cols-2 gap-5">
+                <h3 class="text-slate-400 text-xs font-black mb-5 uppercase tracking-widest text-center">Pick Your Mode</h3>
+                <div class="grid grid-cols-2 gap-5 pb-8">
                     <button onclick="selectCategory('2', '2 Letters')" class="btn-3d bg-white border-2 border-slate-100 border-b-slate-200 p-6 rounded-[2.5rem] text-center flex flex-col items-center justify-center aspect-square shadow-sm">
                         <div class="text-6xl mb-3 drop-shadow-sm">✌️</div>
                         <div class="font-black text-slate-600 text-2xl">2 Letters</div>
@@ -154,12 +193,12 @@
             </div>
         </div>
 
-        <!-- Game Screen -->
+        <!-- หน้าเล่นเกม (Game Screen) -->
         <div id="game-screen" class="p-4 flex-1 flex flex-col hidden relative">
             <div id="pause-overlay" class="absolute inset-0 bg-slate-900/95 backdrop-blur-md z-40 hidden flex flex-col items-center justify-center text-white rounded-b-[3rem]">
                 <span class="text-9xl mb-6 drop-shadow-lg">⏸️</span>
                 <span class="text-4xl font-black tracking-widest heading-font mb-10 text-center uppercase text-blue-200">Paused</span>
-                <button onclick="togglePause()" class="btn-3d bg-white border-slate-200 text-[#6082B6] py-5 px-12 rounded-[2rem] font-black text-2xl shadow-2xl flex items-center gap-3 text-center text-center">RESUME <span class="text-4xl">▶️</span></button>
+                <button onclick="togglePause()" class="btn-3d bg-white border-slate-200 text-[#6082B6] py-5 px-12 rounded-[2rem] font-black text-2xl shadow-2xl flex items-center gap-3 text-center">RESUME ▶️</button>
             </div>
             
             <div class="flex justify-between items-center mb-5 bg-white p-4 rounded-[2rem] shadow-sm border-2 border-slate-50">
@@ -168,17 +207,17 @@
                     <div class="truncate font-black text-indigo-900 text-lg" id="game-player-name">Player</div>
                 </div>
                 <div class="text-right">
-                    <div class="text-xs font-bold text-slate-300 uppercase tracking-widest leading-none">Score</div>
+                    <div class="text-xs font-bold text-slate-300 uppercase tracking-widest leading-none">Points</div>
                     <div id="score" class="text-[#6082B6] text-4xl font-black heading-font leading-none mt-1">0</div>
                 </div>
             </div>
             
             <div class="flex items-center justify-between gap-1 mb-4 px-1">
-                <button onclick="exitToHome()" class="text-slate-500 hover:text-red-500 font-bold text-[13px] uppercase flex items-center gap-1 flex-shrink-0 transition-colors">🏠 Quit</button>
+                <button onclick="exitToHome()" class="text-slate-500 hover:text-red-500 font-bold text-[14px] uppercase flex items-center gap-1 flex-shrink-0 transition-colors">🏠 Quit</button>
                 <div class="flex items-center gap-2 overflow-hidden">
-                    <div id="remaining-words-display" class="text-emerald-700 text-[11px] font-black uppercase bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100 shadow-sm whitespace-nowrap">Words: 0</div>
-                    <div id="remaining-sets-display" class="text-[#6082B6] text-[11px] font-black uppercase bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 shadow-sm whitespace-nowrap">Sets: 0</div>
-                    <div id="progress-display" class="text-slate-600 text-[11px] font-black bg-slate-100 px-2 py-1 rounded-lg border border-slate-200 shadow-sm whitespace-nowrap min-w-[45px] text-center">0 / 0</div>
+                    <div id="remaining-words-display" class="text-emerald-700 text-[12px] font-black uppercase bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-100 shadow-sm whitespace-nowrap">Words: 0</div>
+                    <div id="remaining-sets-display" class="text-[#6082B6] text-[12px] font-black uppercase bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 shadow-sm whitespace-nowrap">Sets: 0</div>
+                    <div id="progress-display" class="text-slate-600 text-[12px] font-black bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-sm whitespace-nowrap min-w-[50px] text-center">0 / 0</div>
                 </div>
                 <button id="header-pause-btn" onclick="togglePause()" class="text-slate-500 hover:text-[#6082B6] font-black transition-colors flex-shrink-0"><span class="text-2xl">⏸️</span></button>
             </div>
@@ -204,7 +243,7 @@
 
         <div id="result-screen" class="p-6 text-center flex-1 flex flex-col justify-center hidden">
             <div id="result-char-icon" class="text-9xl mb-4 animate-bounce drop-shadow-2xl">🐱</div>
-            <h2 class="text-3xl font-black text-slate-800 mb-1 heading-font">Great Job!</h2>
+            <h2 class="text-3xl font-black text-slate-800 mb-1 heading-font">Nice Job,</h2>
             <h3 id="result-player-name" class="text-4xl font-black text-[#6082B6] mb-10 heading-font">Player!</h3>
             <div class="grid grid-cols-3 gap-3 mb-12">
                 <div class="bg-white border-2 border-slate-100 p-5 rounded-[2.5rem] shadow-sm flex flex-col justify-center overflow-hidden">
@@ -220,7 +259,7 @@
                     <div id="final-accuracy" class="text-2xl font-black text-[#6082B6] heading-font whitespace-nowrap">0%</div>
                 </div>
             </div>
-            <div class="mt-auto space-y-4">
+            <div class="mt-auto space-y-4 pb-8">
                 <button onclick="showStudySheet()" id="study-sheet-btn" class="btn-3d w-full bg-slate-50 border-sky-100 text-sky-700 py-5 rounded-[2.5rem] font-black hidden shadow-sm text-2xl flex items-center justify-center gap-3">📖 Review Misses</button>
                 <button onclick="resetApp()" class="btn-3d w-full bg-[#6082B6] border-[#4a6a9b] text-white py-5 rounded-[2.5rem] font-black shadow-lg text-2xl">Back to Menu 🏠</button>
             </div>
@@ -452,7 +491,7 @@
                 let wordScore = val.split('').reduce((sum, char) => sum + (scrabblePoints[char.toUpperCase()] || 0), 0);
                 let earned = wordScore * streak;
                 foundWords.push(val); score += earned; 
-                fb.innerText = `Correct! +${earned}` + (streak > 1 ? ` (${streak}x Streak!)` : ""); 
+                fb.innerText = `Nice! +${earned}` + (streak > 1 ? ` (${streak}x Streak!)` : ""); 
                 fb.className = "text-emerald-500 font-black";
                 input.value = ''; renderFoundWords(); updateUI(); updateTileColors();
                 if (val === hintTargetWord) { hintTargetWord = ""; hintRevealedCount = 0; }
